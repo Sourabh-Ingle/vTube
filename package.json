@@ -1,0 +1,39 @@
+{
+  "name": "videotube",
+  "version": "1.0.0",
+  "description": "This is Youtube kind of platform",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [
+    "Vodeos",
+    "login",
+    "logout",
+    "and",
+    "all",
+    "auth",
+    "related",
+    "things"
+  ],
+  "author": "Sourabh Ingle",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.8.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.0.2",
+    "mongoose-aggregate-paginate-v2": "^1.1.4",
+    "multer": "^2.0.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.4"
+  }
+}
