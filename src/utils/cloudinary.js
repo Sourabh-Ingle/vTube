@@ -9,10 +9,18 @@ cloudinary.config({
 
 
 export const uploadOnCloudinary = async (localFilePath) => {
+    let normalizedPath;
     try {
         if (!localFilePath) {
             return null
         };
+        // normalizedPath = path.resolve(localFilePath);
+        // if (!fs.existsSync(normalizedPath)) {
+        //     console.error("File does not exist:", normalizedPath);
+        //     return null;
+        // };
+
+       
 
         const uploadResult = await cloudinary.uploader.upload(
             localFilePath,
@@ -27,6 +35,16 @@ export const uploadOnCloudinary = async (localFilePath) => {
         return uploadResult
     } catch (error) {
         fs.unlinkSync(localFilePath);
+        return null
+    }
+}
+
+export const deleteFromCloudinary = async (publicId)=> {
+    try {
+        const result = await cloudinary.uploader.destroy(publicId);
+        console.log("Deleted from Cloudinary sccessfully!!!", publicId)
+    } catch (error) {
+        console.log("Error deleting from cloudinary!!! ", error);
         return null
     }
 }

@@ -9,7 +9,7 @@ const storage = multer.diskStorage({
         // const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
         const uniqueSuffix = Date.now();
         const ext = path.extname(file.originalname);
-        cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+        cb(null, file.fieldname + uniqueSuffix + ext);
     }
 })
 

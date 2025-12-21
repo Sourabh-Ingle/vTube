@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/user.models.js";
-import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import { uploadOnCloudinary ,deleteFromCloudinary} from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 export const registerUser = asyncHandler(async (req, res) => {
@@ -46,19 +46,33 @@ export const registerUser = asyncHandler(async (req, res) => {
     if (!avatarLocalPath) {
         throw new ApiError(400, "Avatar file is missing!!!");
     };
-    // depends upon business logic where we need coverImage or not 
+    // depends upon business logic where we need coverImage or not
     // if (!coverLocalPath) {
     //     throw new ApiError(400, "CoverImage file if missing!!!");
     // };
+    console.log(req.files, "files");
+    console.log(avatarLocalPath,"avatarLocalPath")
 
-    const avatar = await uploadOnCloudinary(avatarLocalPath);
+    let avatar;
+    try {
+        avatar = await uploadOnCloudinary(avatarLocalPath);
+    } catch (error) {
+        console.log("Error While uploading avatar : ", error);
+        throw new ApiError(500, "Fail to upload Avatar file!!!");
 
-    let coverImage = "";
-
-    if (coverLocalPath) {
-        coverImage = await uploadOnCloudinary(coverLocalPath);
     }
-     
+
+    let coverImage;
+    try {
+        // if (coverLocalPath) {
+            coverImage = await uploadOnCloudinary(coverLocalPath);
+        // } 
+    } catch (error) {
+        console.log("Error While uploading coverImage : ", error);
+        throw new ApiError(500, "Fail to upload coverImage file!!!");
+    }
+
+    console.log(req.files,"files")
     const user = await User.create({
         username: username.toLowerCase(),
         email,
@@ -67,27 +81,44 @@ export const registerUser = asyncHandler(async (req, res) => {
         coverImage: coverImage.url || "",
         fullname
     });
+   
+     
+    try {
+        const createdUser = await User
+            .findById(user._id)
+            .select(
+                "-password -watchhistory -refreshToken"
+            );
+        if (!createdUser) {
+            throw new ApiError(500, "Something went wrong while rergistering user!!!");
 
-    const createduser = await User
-        .findById(user._id)
-        .select(
-            "-password -watchhistory -refreshToken"
-        );
-    if (!createduser) {
-        throw new ApiError(500, "Something went wrong while rergistering user!!!");
+        };
 
-    };
+        return res
+            .status(201)
+            .json(
+                new ApiResponse(
+                    200,
+                    createdUser,
+                    "User registered successfully!!!",
 
-    return res
-        .status(201)
-        .json(
-            new ApiResponse(
-                200,
-                createduser,
-                "User registered successfully!!!",
-                
+                )
             )
-        )
+    
+    } catch (error) {
+        console.log("User creation failed!!!");
+        if (avatar) {
+            await deleteFromCloudinary(avatar.public_id);
+        }
+        if (coverImage) {
+            await deleteFromCloudinary(coverImage);
+        }
+        throw new ApiError(
+            500,
+            "Something went wrong while rergistering user and images were deleted!!!"
+        );
+
+   }
 
 
 
