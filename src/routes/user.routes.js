@@ -5,9 +5,7 @@ const router = Router();
 
 router
     .route("/register")
-    .post(
-        upload.fields(
-            [
+    .post(upload.fields([
                 {
                     name: "avatar",
                     maxCount:1

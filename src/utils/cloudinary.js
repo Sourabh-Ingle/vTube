@@ -1,6 +1,12 @@
 import { v2 as cloudinary } from "cloudinary";
 import fs from "node:fs";
+import path from "node:path";
+import dotenv from "dotenv";
 
+dotenv.config();
+
+
+console.log(process.env.CLOUDINARY_CLOUD_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_API_SECRET, "cloudinary");
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
@@ -9,21 +15,22 @@ cloudinary.config({
 
 
 export const uploadOnCloudinary = async (localFilePath) => {
-    let normalizedPath;
+
     try {
         if (!localFilePath) {
             return null
         };
-        // normalizedPath = path.resolve(localFilePath);
-        // if (!fs.existsSync(normalizedPath)) {
-        //     console.error("File does not exist:", normalizedPath);
-        //     return null;
-        // };
+        console.log(localFilePath, "localFilePath");
+        const normalizedPath = path.resolve(localFilePath);
 
-       
+        if (!fs.existsSync(normalizedPath)) {
+            console.error("File path missing:", normalizedPath);
+            return null;
+        }
 
+        console.log(normalizedPath, "normalizedPath");
         const uploadResult = await cloudinary.uploader.upload(
-            localFilePath,
+            normalizedPath,
             {
                 resource_type: "auto"
             }
@@ -31,11 +38,14 @@ export const uploadOnCloudinary = async (localFilePath) => {
 
         console.log(`File uploaded on cloudinary, File src ${uploadResult.url}`);
         // once file is uploaded on cloudinary
-        fs.unlinkSync(localFilePath);
+        fs.unlinkSync(normalizedPath);
         return uploadResult
     } catch (error) {
-        fs.unlinkSync(localFilePath);
-        return null
+        const normalizedPath = path.resolve(localFilePath);
+        if (fs.existsSync(normalizedPath)) {
+            fs.unlinkSync(normalizedPath);
+            console.log("Cleaned up local file");
+        }        return null
     }
 }
 

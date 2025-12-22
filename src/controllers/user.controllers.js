@@ -50,8 +50,6 @@ export const registerUser = asyncHandler(async (req, res) => {
     // if (!coverLocalPath) {
     //     throw new ApiError(400, "CoverImage file if missing!!!");
     // };
-    console.log(req.files, "files");
-    console.log(avatarLocalPath,"avatarLocalPath")
 
     let avatar;
     try {
@@ -59,7 +57,6 @@ export const registerUser = asyncHandler(async (req, res) => {
     } catch (error) {
         console.log("Error While uploading avatar : ", error);
         throw new ApiError(500, "Fail to upload Avatar file!!!");
-
     }
 
     let coverImage;
@@ -72,13 +69,13 @@ export const registerUser = asyncHandler(async (req, res) => {
         throw new ApiError(500, "Fail to upload coverImage file!!!");
     }
 
-    console.log(req.files,"files")
+    console.log(coverImage,avatar,"files")
     const user = await User.create({
         username: username.toLowerCase(),
         email,
         password,
-        avatar: avatar.url,
-        coverImage: coverImage.url || "",
+        avatar: avatar.secure_url,
+        coverImage: coverImage.secure_url || "",
         fullname
     });
    
@@ -111,7 +108,7 @@ export const registerUser = asyncHandler(async (req, res) => {
             await deleteFromCloudinary(avatar.public_id);
         }
         if (coverImage) {
-            await deleteFromCloudinary(coverImage);
+            await deleteFromCloudinary(coverImage.public_id);
         }
         throw new ApiError(
             500,
