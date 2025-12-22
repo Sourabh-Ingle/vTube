@@ -3,10 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
 
-dotenv.config();
+dotenv.config({
+    path:"./src/.env"
+});
 
 
-console.log(process.env.CLOUDINARY_CLOUD_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_API_SECRET, "cloudinary");
+
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
@@ -20,15 +22,16 @@ export const uploadOnCloudinary = async (localFilePath) => {
         if (!localFilePath) {
             return null
         };
-        console.log(localFilePath, "localFilePath");
-        const normalizedPath = path.resolve(localFilePath);
+        
+        const normalizedPath = localFilePath;
+
+        // const normalizedPath = path.resolve(localFilePath);
 
         if (!fs.existsSync(normalizedPath)) {
             console.error("File path missing:", normalizedPath);
             return null;
         }
 
-        console.log(normalizedPath, "normalizedPath");
         const uploadResult = await cloudinary.uploader.upload(
             normalizedPath,
             {
@@ -45,7 +48,8 @@ export const uploadOnCloudinary = async (localFilePath) => {
         if (fs.existsSync(normalizedPath)) {
             fs.unlinkSync(normalizedPath);
             console.log("Cleaned up local file");
-        }        return null
+        } 
+        return null
     }
 }
 
