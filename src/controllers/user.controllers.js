@@ -71,8 +71,6 @@ export const registerUser = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Avatar file is missing!!!");
     };
 
-    console.log(avatarLocalPath, coverLocalPath, "avatarLocalPath")
-
     // depends upon business logic where we need coverImage or not
     // if (!coverLocalPath) {
     //     throw new ApiError(400, "CoverImage file if missing!!!");
@@ -80,7 +78,7 @@ export const registerUser = asyncHandler(async (req, res) => {
 
     let avatar;
     try {
-        avatar = await uploadOnCloudinary(avatarLocalPath);
+        avatar = await uploadOnCloudinary(avatarLocalPath, username,"avatar");
     } catch (error) {
         console.log("Error While uploading avatar : ", error);
         throw new ApiError(500, "Fail to upload Avatar file!!!");
@@ -89,20 +87,64 @@ export const registerUser = asyncHandler(async (req, res) => {
     let coverImage;
     try {
         // if (coverLocalPath) {
-            coverImage = await uploadOnCloudinary(coverLocalPath);
+            coverImage = await uploadOnCloudinary(coverLocalPath,username,"coverImage");
         // } 
     } catch (error) {
         console.log("Error While uploading coverImage : ", error);
         throw new ApiError(500, "Fail to upload coverImage file!!!");
-    }
+    };
+
+
+    // const user = await User.create({
+    //     username: username.toLowerCase(),
+    //     email,
+    //     password,
+    //     avatar: {
+    //         url: avatar.url,
+    //         public_id: avatar.public_id
+
+    //     },
+    //     coverImage: {
+    //         url: coverImage.url || "",
+    //         public_id: coverImage.public_id
+    //     },
+    //     fullname
+    // });
+
+    // const createdUser = await User
+    //     .findById(user._id)
+    //     .select(
+    //         "-password -watchhistory -refreshToken"
+    //     );
+    // if (!createdUser) {
+    //     throw new ApiError(500, "Something went wrong while rergistering user!!!");
+
+    // };
+
+    // return res
+    //     .status(201)
+    //     .json(
+    //         new ApiResponse(
+    //             200,
+    //             createdUser,
+    //             "User registered successfully!!!",
+    //         )
+    //     )
      
     try {
         const user = await User.create({
             username: username.toLowerCase(),
             email,
             password,
-            avatar: avatar.secure_url,
-            coverImage: coverImage.secure_url || "",
+            avatar: {
+                url: avatar.secure_url,
+                public_id: avatar.public_id
+
+            },
+            coverImage: {
+                url: coverImage.secure_url || "",
+                public_id: coverImage.public_id
+            },
             fullname
         });
 

@@ -16,26 +16,30 @@ cloudinary.config({
 });
 
 
-export const uploadOnCloudinary = async (localFilePath) => {
-
+export const uploadOnCloudinary = async (localFilePath,username,type) => {
+   
     try {
         if (!localFilePath) {
             return null
         };
         
-        const normalizedPath = localFilePath;
-
         // const normalizedPath = path.resolve(localFilePath);
 
-        if (!fs.existsSync(normalizedPath)) {
-            console.error("File path missing:", normalizedPath);
-            return null;
-        }
+        const normalizedPath = localFilePath;
+        // if (!fs.existsSync(normalizedPath)) {
+        //     console.error("File path missing:", normalizedPath);
+        //     return null;
+        // }
 
+        const publicId = `users/${username}/${type}/${type}`;
         const uploadResult = await cloudinary.uploader.upload(
             normalizedPath,
             {
-                resource_type: "auto"
+                resource_type: "auto",
+                // public_id: type,
+                folder: `user/${username}/${type}`,
+                overwrite: true,
+                invalidate: true
             }
         );
 

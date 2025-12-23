@@ -1,5 +1,5 @@
 import Router from "express";
-import { registerUser, logoutUser } from "../controllers/user.controllers.js";
+import { registerUser, logoutUser, loginUser } from "../controllers/user.controllers.js";
 import { upload } from "../middlewares/multer.midlewares.js";
 import { verifyJWT } from "../middlewares/auth.middlewares.js";
 
