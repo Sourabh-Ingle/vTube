@@ -304,3 +304,194 @@ export const logoutUser = asyncHandler(async (req, res) => {
             
         )
 });
+
+export const changeCurrentPassword = asyncHandler(async (req, res) => {
+    const { oldPassword, newPassword } = req.body;
+
+    const user = await User.findById(req.user?._id);
+
+    if (!user) {
+        throw new ApiError(400, "Invalid access token!!!");
+    };
+   
+    const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+    if (!isPasswordCorrect) {
+        throw new ApiError("Invalid Password!!!!");
+    }
+
+    user.password = newPassword;
+    user.save({ validateBeforeSave: false });
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "password change successfully!!!"
+        )
+    
+    )
+
+
+});
+
+export const getCurrentUser = asyncHandler(async (req, res) => {
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            req.user,
+            "Current user details."
+        )
+    )
+});
+
+export const updateUserAccountDetails = asyncHandler(async (req, res) => {
+    const { fullname, email } = req.body;
+    if (!fullname || !email) {
+        throw new ApiError(400, "Email or Fullname is required!!!");
+    };
+    const user = await User.findByIdAndUpdate
+        (
+            {
+                $set: {
+                    fullname,email
+                }
+            },
+            { new: true }
+    ).select("-refreshToken -password");
+    
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                user,
+                "User fields are updated succeccfully!!!"
+            )
+    )
+
+});
+export const updateUserAvatar = asyncHandler(async (req, res) => {
+    const avatarLocalPath = req.file?.path;
+    if (!avatarLocalPath) {
+        throw new ApiError(400, "File is required!!!");
+    };
+   
+    const avatar = await uploadOnCloudinary(avatarLocalPath, username, "avatar");
+
+    if (!avatar.url) {
+        throw new ApiError(500,"Something went wrong while uploading avatar!!!")
+    };
+    const user = await findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                avatar: avatar.url
+            }
+        },
+        {
+            new: true
+        }
+    ).select("-password -refreshToken");
+
+    return res.status(200).json(new ApiResponse(201,user,"Avatar image uploaded successfully!!!"))
+   
+});
+
+export const updateUserCoverImage = asyncHandler(async (req, res) => {
+    const coverImageLocalPath = req.file?.path;
+    if (!coverImageLocalPath) {
+        throw new ApiError(401, "Cover Image File required!!!");
+    };
+
+    const coverImage = await uploadOnCloudinary(coverImageLocalPath);
+    if (!coverImage.url) {
+        throw new ApiError(500,"Something went wrong while uploading coverImage!! please try again!! ")
+    };
+
+    const user = await findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                coverImage: coverImage.url
+            }
+        },
+        {
+            new: true
+        }
+    ).select("-password -refreshToken");
+
+
+return res.status(201).json(new ApiResponse(201,user,"coverImage updated successfully!!!"))
+    
+});
+
+export const getUserChannelProfile = asyncHandler(async (req, res) => {
+    const { username } = req.params;
+    if (!username.toLowerCase().trim()){
+        throw new ApiError(400, "User name is required!!!");
+    };
+
+    const channel = await User.aggregate(
+        [
+            {
+                $match: {
+                    username: username.toLowerCase().trim()
+                }
+            },
+            {
+                $lookup: {
+                    from: "subscription",
+                    localField: "_id",
+                    foreignField: "channel",
+                    as: "subscribers"
+                }
+            },
+            {
+                $lookup: {
+                    from: "subscription",
+                    localField: "_id",
+                    foreignField: "subscription",
+                    as: "subscribeTo"
+                }
+            },
+            {
+                $addFields: {
+                    subscriberCount: {
+                        $size: "$subscribers"
+                    },
+                    channelSubscribeToCount: {
+                        $size: "$subscribeTo"
+                    },
+                    isSubscribe: {
+                        $cond: {
+                            if: { $in: [req.user?._id, "subscribers.subscriber"] },
+                            then: true,
+                            else: false
+                        }
+                    }
+                }
+            },
+            {
+                $project: {
+                    username: 1,
+                    fullname: 1,
+                    email: 1,
+                    avatar: 1,
+                    coverImage: 1,
+                    subscriberCount: 1,
+                    channelSubscribeToCount: 1,
+                    isSubscribe: 1
+                }
+            }
+        ]
+    );
+
+    if(!channel?.length){
+        throw new ApiError(404,"Channel not found!!!")
+    };
+
+    return res.status(200).json(new ApiResponse(
+        200,channel[0],"Channel profile fetched successfully!!!"
+    ))
+
+})

@@ -27,12 +27,11 @@ const userSchema = new Schema(
             index:true
         },
         avatar: {
-            url: String,
-            publicId: String
+            type: String,
+            // required:true
         },
         coverImage: {
-            url: String,
-            publicId: String
+            type: String,
         },
         watchhistory: [
             {
